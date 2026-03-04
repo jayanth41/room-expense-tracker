@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Room Expense Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      padding: 20px 0;
+    }
+
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header p {
+      font-size: 0.95em;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 0.95em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      grid-column: 1 / -1;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-reset {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .btn-reset:hover {
+      background: #ff5252;
+    }
+
+    .btn-delete {
+      background: #ff6b6b;
+      color: white;
+      padding: 6px 10px;
+      font-size: 0.85em;
+    }
+
+    .btn-delete:hover {
+      background: #ff5252;
+    }
+
+    .filter-section {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.3em;
+    }
+
+    h3 {
+      color: #667eea;
+      margin: 20px 0 15px 0;
+      font-size: 1.1em;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .total-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .total-card.overall {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      font-size: 1.2em;
+    }
+
+    .total-card h4 {
+      font-size: 0.9em;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .total-card .amount {
+      font-size: 2em;
+      font-weight: 700;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #999;
+      padding: 40px;
+      font-size: 1.1em;
+    }
+
+    .date-range-display {
+      background: #e3f2fd;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-top: 10px;
+      color: #1976d2;
+      font-size: 0.9em;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .totals-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .total-card.overall {
+        grid-column: 1;
+      }
+
+      .header h1 {
+        font-size: 1.8em;
+      }
+
+      th, td {
+        padding: 10px 8px;
+        font-size: 0.9em;
+      }
+    }
+  </style>
+</head>
+<body onload="initializeApp()">
+
+<div class="container">
+  <div class="header">
+    <h1>💰 Room Expense Tracker</h1>
+    <p>Track expenses for Jayanth, Sathwick & Siddartha</p>
+  </div>
+
+  <!-- Add Expense Card -->
+  <div class="card">
+    <h2>Add New Expense</h2>
+    
+    <div class="form-group">
+      <label>👤 Who paid?</label>
+      <select id="name">
+        <option value="Jayanth">Jayanth</option>
+        <option value="Sathwick">Sathwick</option>
+        <option value="Siddartha">Siddartha</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>💵 Amount (₹)</label>
+        <input type="number" id="amount" placeholder="0" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>📅 Date</label>
+        <input type="date" id="date">
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="addExpense()">✓ Add Expense</button>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="card">
+    <h2>📊 View Expenses by Date Range</h2>
+    
+    <div class="filter-section">
+      <div class="form-row">
+        <div class="form-group">
+          <label>From Date</label>
+          <input type="date" id="fromDate">
+        </div>
+        <div class="form-group">
+          <label>To Date</label>
+          <input type="date" id="toDate">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="filterExpenses()">🔍 Filter</button>
+        <button class="btn-secondary" onclick="resetFilter()">↻ Show All</button>
+      </div>
+
+      <div id="dateRangeDisplay"></div>
+    </div>
+  </div>
+
+  <!-- Expenses Table -->
+  <div class="card">
+    <h2>📋 Expense History</h2>
+    <div class="table-wrapper">
+      <table id="expenseTableContainer">
+        <thead>
+          <tr>
+            <th>Person</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="expenseTable"></tbody>
+      </table>
+      <div id="emptyMessage" class="empty-message">No expenses yet. Add your first expense!</div>
+    </div>
+  </div>
+
+  <!-- Totals Card -->
+  <div class="card">
+    <h2>💼 Summary</h2>
+    <div class="totals-grid">
+      <div class="total-card">
+        <h4>Jayanth</h4>
+        <div class="amount">₹<span id="totalJayanth">0</span></div>
+      </div>
+      <div class="total-card">
+        <h4>Sathwick</h4>
+        <div class="amount">₹<span id="totalSathwick">0</span></div>
+      </div>
+      <div class="total-card">
+        <h4>Siddartha</h4>
+        <div class="amount">₹<span id="totalSiddartha">0</span></div>
+      </div>
+      <div class="total-card overall">
+        <h4>Overall Total</h4>
+        <div class="amount">₹<span id="overallTotal">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let expenses = [];
+  let filteredView = false;
+
+  function initializeApp() {
+    loadFromLocalStorage();
+    initializeDate();
+    displayExpenses(expenses);
+    calculateTotals(expenses);
+  }
+
+  function initializeDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("date").value = today;
+  }
+
+  function saveToLocalStorage() {
+    localStorage.setItem('roomExpenses', JSON.stringify(expenses));
+  }
+
+  function loadFromLocalStorage() {
+    const saved = localStorage.getItem('roomExpenses');
+    if (saved) {
+      expenses = JSON.parse(saved);
+    }
+  }
+
+  function addExpense() {
+    const name = document.getElementById("name").value;
+    const amount = parseFloat(document.getElementById("amount").value);
+    const date = document.getElementById("date").value;
+
+    if (!amount || !date) {
+      alert("❌ Please enter both amount and date");
+      return;
+    }
+
+    if (amount <= 0) {
+      alert("❌ Amount must be greater than 0");
+      return;
+    }
+
+    expenses.push({ 
+      id: Date.now(),
+      name, 
+      amount: parseFloat(amount.toFixed(2)), 
+      date 
+    });
+
+    saveToLocalStorage();
+    displayExpenses(expenses);
+    calculateTotals(expenses);
+    document.getElementById("amount").value = "";
+    initializeDate();
+  }
+
+  function deleteExpense(id) {
+    if (confirm("Are you sure you want to delete this expense?")) {
+      expenses = expenses.filter(exp => exp.id !== id);
+      saveToLocalStorage();
+      displayExpenses(expenses);
+      calculateTotals(expenses);
+    }
+  }
+
+  function displayExpenses(data) {
+    const table = document.getElementById("expenseTable");
+    const emptyMsg = document.getElementById("emptyMessage");
+    const tableContainer = document.getElementById("expenseTableContainer");
+
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+      emptyMsg.style.display = "block";
+      tableContainer.style.display = "none";
+      return;
+    }
+
+    emptyMsg.style.display = "none";
+    tableContainer.style.display = "table";
+
+    // Sort by date (newest first)
+    const sorted = [...data].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    sorted.forEach(exp => {
+      const dateObj = new Date(exp.date);
+      const formattedDate = dateObj.toLocaleDateString('en-IN', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+
+      const row = `<tr>
+        <td><strong>${exp.name}</strong></td>
+        <td>₹${exp.amount.toFixed(2)}</td>
+        <td>${formattedDate}</td>
+        <td><button class="btn-delete" onclick="deleteExpense(${exp.id})">Delete</button></td>
+      </tr>`;
+      table.innerHTML += row;
+    });
+  }
+
+  function calculateTotals(data) {
+    let totalJ = 0, totalS = 0, totalSi = 0, overall = 0;
+
+    data.forEach(exp => {
+      if (exp.name === "Jayanth") totalJ += exp.amount;
+      if (exp.name === "Sathwick") totalS += exp.amount;
+      if (exp.name === "Siddartha") totalSi += exp.amount;
+      overall += exp.amount;
+    });
+
+    document.getElementById("totalJayanth").innerText = totalJ.toFixed(2);
+    document.getElementById("totalSathwick").innerText = totalS.toFixed(2);
+    document.getElementById("totalSiddartha").innerText = totalSi.toFixed(2);
+    document.getElementById("overallTotal").innerText = overall.toFixed(2);
+  }
+
+  function filterExpenses() {
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+
+    if (!from || !to) {
+      alert("❌ Please select both start and end dates");
+      return;
+    }
+
+    if (from > to) {
+      alert("❌ Start date must be before end date");
+      return;
+    }
+
+    const filtered = expenses.filter(exp => {
+      return exp.date >= from && exp.date <= to;
+    });
+
+    displayDateRangeInfo(from, to, filtered.length);
+    displayExpenses(filtered);
+    calculateTotals(filtered);
+    filteredView = true;
+  }
+
+  function resetFilter() {
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+    document.getElementById("dateRangeDisplay").innerHTML = "";
+    displayExpenses(expenses);
+    calculateTotals(expenses);
+    filteredView = false;
+  }
+
+  function displayDateRangeInfo(from, to) {
+    const fromDate = new Date(from).toLocaleDateString('en-IN', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+    const toDate = new Date(to).toLocaleDateString('en-IN', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+
+    const display = document.getElementById("dateRangeDisplay");
+    display.innerHTML = `<div class="date-range-display">📅 Showing expenses from <strong>${fromDate}</strong> to <strong>${toDate}</strong></div>`;
+  }
+</script>
+
+</body>
+</html>
